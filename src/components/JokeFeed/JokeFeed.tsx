@@ -1,13 +1,10 @@
-import JokeCard from "../JokeCard/JokeCard";
 import { useJokeContext } from "../../context/jokes";
 import { TChuckJoke } from "../../api/chuck-api";
 import { useFavoriteContext } from "../../context/favorites";
 import { MAX_FAVORITED_JOKES } from "../../database/localstorage";
 import PageHeader from "../PageHeader/PageHeader";
-import FeedContainer from "../FeedContainer";
-import { CSSTransition, TransitionGroup } from "react-transition-group";
-import React from "react";
 import Button from "../Button/Button";
+import Feed from "../Feed";
 
 const JokeFeed = () => {
   const { isLoading, jokes, setJokeIntervalMode, jokeIntervalMode } =
@@ -30,6 +27,10 @@ const JokeFeed = () => {
     setFavorite(joke);
   };
 
+  const computeIsFavorite = (joke: TChuckJoke) => {
+    return !!favorites.find((favJoke) => favJoke.id === joke.id);
+  };
+
   return (
     <>
       <div className="flex sm:flex-row sm:justify-between flex-col">
@@ -46,38 +47,11 @@ const JokeFeed = () => {
             : "Receive more jokes!"}
         </Button>
       </div>
-      <TransitionGroup component={FeedContainer}>
-        {jokes.map((joke) => {
-          const isFavorite = !!favorites.find(
-            (favJoke) => favJoke.id === joke.id,
-          );
-
-          const itemRef = React.createRef<HTMLDivElement>();
-
-          return (
-            <CSSTransition
-              timeout={300}
-              unmountOnExit
-              nodeRef={itemRef}
-              classNames={{
-                appear: "opacity-0",
-                appearActive: "transition-opacity duration-300 opacity-100",
-                enter: "opacity-0",
-                enterActive: "transition-opacity duration-300 opacity-100",
-                exitActive: "transition-opacity duration-300 opacity-0",
-              }}
-              key={joke.id}
-            >
-              <JokeCard
-                favorited={isFavorite}
-                joke={joke.value}
-                ref={itemRef}
-                onClick={() => onCardClick(joke)}
-              />
-            </CSSTransition>
-          );
-        })}
-      </TransitionGroup>
+      <Feed
+        onCardClick={onCardClick}
+        computeIsFavorite={computeIsFavorite}
+        jokes={jokes}
+      />
     </>
   );
 };

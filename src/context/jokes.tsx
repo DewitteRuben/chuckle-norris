@@ -95,14 +95,6 @@ export const JokeContextProvider = ({
     const jokeLoadingInterval: NodeJS.Timer = setInterval(async () => {
       if (!jokeIntervalMode) return clearInterval(jokeLoadingInterval);
 
-      setJokes((prevJokes) => {
-        if (prevJokes.length === MAX_JOKE_AMOUNT) {
-          return prevJokes.slice(1);
-        }
-
-        return prevJokes;
-      });
-
       fetchNewJoke();
     }, JOKE_INTERVAL);
 

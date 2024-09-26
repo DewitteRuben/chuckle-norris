@@ -1,13 +1,13 @@
+import { TChuckJoke } from "../../api/chuck-api";
 import { useFavoriteContext } from "../../context/favorites";
-import FeedContainer from "../FeedContainer";
-import JokeCard from "../JokeCard/JokeCard";
+import Feed from "../Feed";
 import PageHeader from "../PageHeader/PageHeader";
 
 const FavoritesFeed = () => {
   const { favorites, removeFavorite } = useFavoriteContext();
 
-  const onCardClick = (jokeId: string) => {
-    removeFavorite(jokeId);
+  const onCardClick = (joke: TChuckJoke) => {
+    removeFavorite(joke.id);
   };
 
   if (!favorites.length) {
@@ -25,15 +25,7 @@ const FavoritesFeed = () => {
         title="Your collection of favorite jokes!"
         subtitle="Click on a joke to remove it from your favorites!"
       />
-      <FeedContainer>
-        {favorites.map((joke) => (
-          <JokeCard
-            key={joke.id}
-            joke={joke.value}
-            onClick={() => onCardClick(joke.id)}
-          />
-        ))}
-      </FeedContainer>
+      <Feed onCardClick={onCardClick} jokes={favorites} />
     </>
   );
 };
